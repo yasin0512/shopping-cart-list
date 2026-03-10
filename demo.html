@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>購物車 · Shopping Cart Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+TC:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════════
+       VARIABLES
+    ═══════════════════════════════════════════════ */
+    :root {
+      --bg:         #0f0e0c;
+      --bg2:        #181510;
+      --surface:    #1e1a14;
+      --surface2:   #252018;
+      --border:     #2e2820;
+      --border2:    #3d3628;
+      --amber:      #f0a500;
+      --amber-dim:  rgba(240,165,0,0.12);
+      --amber-glow: rgba(240,165,0,0.06);
+      --orange:     #e8622a;
+      --orange-dim: rgba(232,98,42,0.12);
+      --cream:      #f2ead8;
+      --muted:      #7a6e58;
+      --muted2:     #4a4438;
+      --green:      #4caf7d;
+      --green-dim:  rgba(76,175,125,0.12);
+      --red:        #e05656;
+      --red-dim:    rgba(224,86,86,0.12);
+      --font-head:  'Syne', sans-serif;
+      --font-body:  'Noto Sans TC', sans-serif;
+      --font-mono:  'JetBrains Mono', monospace;
+      --r:          8px;
+      --r2:         14px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET
+    ═══════════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════════════
+       GRAIN OVERLAY
+    ═══════════════════════════════════════════════ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 128px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* ═══════════════════════════════════════════════
+       LAYOUT
+    ═══════════════════════════════════════════════ */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 0 20px 100px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       HERO HEADER
+    ═══════════════════════════════════════════════ */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+      animation: fadeUp 0.7s ease both;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: var(--amber-dim);
+      border: 1px solid rgba(240,165,0,0.2);
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--amber);
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero h1 {
+      font-family: var(--font-head);
+      font-size: clamp(36px, 8vw, 58px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--amber);
+    }
+
+    .hero-sub {
+      margin-top: 14px;
+      font-size: 14px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-weight: 300;
+    }
+
+    /* ═══════════════════════════════════════════════
+       CARD BASE
+    ═══════════════════════════════════════════════ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 28px 26px;
+      margin-bottom: 16px;
+    }
+
+    .card-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-label::before {
+      content: '';
+      display: inline-block;
+      width: 18px; height: 1px;
+      background: var(--border2);
+    }
+
+    /* ═══════════════════════════════════════════════
+       ADD FORM
+    ═══════════════════════════════════════════════ */
+    .add-card {
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 100px 80px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .input-row { grid-template-columns: 1fr 1fr; }
+      .input-row .input-group:first-child { grid-column: 1 / -1; }
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .input-group input {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: 15px;
+      padding: 11px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .input-group input::-webkit-inner-spin-button,
+    .input-group input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .input-group input::placeholder { color: var(--muted2); }
+
+    .input-group input:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-dim);
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 13px;
+      background: var(--amber);
+      color: #0f0e0c;
+      border: none;
+      border-radius: var(--r);
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-add:hover {
+      background: #ffc62a;
+      box-shadow: 0 4px 24px rgba(240,165,0,0.3);
+    }
+
+    .btn-add:active { transform: scale(0.98); }
+
+    /* ═══════════════════════════════════════════════
+       CART STATS STRIP
+    ═══════════════════════════════════════════════ */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      animation: fadeUp 0.7s 0.2s ease both;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+      padding: 18px 16px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1;
+      transition: all 0.3s ease;
+    }
+
+    .stat-num.flash {
+      animation: numFlash 0.4s ease;
+    }
+
+    @keyframes numFlash {
+      0%   { transform: scale(1.2); color: #fff; }
+      100% { transform: scale(1);   color: var(--amber); }
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       CART LIST
+    ═══════════════════════════════════════════════ */
+    .list-card {
+      animation: fadeUp 0.7s 0.25s ease both;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .list-header {
+      padding: 20px 26px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .list-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .btn-clear {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      padding: 4px 14px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-clear:hover { color: var(--red); border-color: var(--red); }
+
+    /* ── empty state ── */
+    .empty-state {
+      padding: 52px 24px;
+      text-align: center;
+    }
+
+    .empty-icon {
+      font-size: 44px;
+      display: block;
+      margin-bottom: 14px;
+      filter: grayscale(0.3);
+      animation: sway 3s ease-in-out infinite;
+    }
+
+    @keyframes sway {
+      0%,100% { transform: rotate(-4deg); }
+      50%      { transform: rotate(4deg); }
+    }
+
+    .empty-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── cart item ── */
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 26px;
+      border-bottom: 1px solid var(--border);
+      animation: slideIn 0.3s ease both;
+      transition: background 0.15s;
+    }
+
+    .cart-item:last-child { border-bottom: none; }
+    .cart-item:hover { background: var(--surface2); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideOut {
+      from { opacity: 1; transform: translateX(0); max-height: 70px; }
+      to   { opacity: 0; transform: translateX(12px); max-height: 0; padding: 0 26px; }
+    }
+
+    .item-removing {
+      animation: slideOut 0.3s ease forwards;
+      overflow: hidden;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--cream);
+    }
+
+    .item-price-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* qty control */
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .qty-btn {
+      width: 28px; height: 28px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.15s, background 0.15s;
+      font-family: var(--font-mono);
+      line-height: 1;
+    }
+
+    .qty-btn:hover { color: var(--amber); background: var(--amber-dim); }
+
+    .qty-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--cream);
+      min-width: 26px;
+      text-align: center;
+      user-select: none;
+    }
+
+    /* subtotal + delete */
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .item-subtotal {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--amber);
+      min-width: 60px;
+      text-align: right;
+    }
+
+    .btn-delete {
+      width: 26px; height: 26px;
+      background: transparent;
+      border: none;
+      color: var(--muted2);
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+      font-size: 13px;
+    }
+
+    .btn-delete:hover { background: var(--red-dim); color: var(--red); }
+
+    /* ═══════════════════════════════════════════════
+       CHECKOUT BUTTON
+    ═══════════════════════════════════════════════ */
+    .checkout-wrap {
+      animation: fadeUp 0.7s 0.35s ease both;
+    }
+
+    .btn-checkout {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--orange) 0%, var(--amber) 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--r2);
+      font-family: var(--font-head);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-checkout::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    }
+
+    .btn-checkout:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(232,98,42,0.4);
+    }
+
+    .btn-checkout:active:not(:disabled) { transform: translateY(0); }
+
+    .btn-checkout:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .checkout-total {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RECEIPT MODAL
+    ═══════════════════════════════════════════════ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: var(--r2);
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      transform: translateY(24px) scale(0.97);
+      transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-top {
+      padding: 28px 28px 20px;
+      border-bottom: 1px dashed var(--border2);
+      text-align: center;
+    }
+
+    .receipt-icon {
+      font-size: 36px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .receipt-title {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--cream);
+    }
+
+    .receipt-date {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.1em;
+    }
+
+    .receipt-items {
+      padding: 20px 28px;
+      border-bottom: 1px dashed var(--border2);
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 7px 0;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .receipt-row:last-child { border-bottom: none; }
+
+    .r-name {
+      color: var(--cream);
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .r-qty {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0 16px;
+    }
+
+    .r-sub {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    .receipt-footer {
+      padding: 20px 28px 28px;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .total-line-label {
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .total-line-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--amber);
+    }
+
+    .btn-close-modal {
+      width: 100%;
+      padding: 13px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--r);
+      color: var(--cream);
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-close-modal:hover { background: var(--border2); }
+
+    /* ═══════════════════════════════════════════════
+       TECH BADGE BAR (bottom)
+    ═══════════════════════════════════════════════ */
+    .tech-bar {
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      animation: fadeUp 0.7s 0.5s ease both;
+    }
+
+    .tech-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .tech-badge.highlight {
+      color: var(--amber);
+      border-color: rgba(240,165,0,0.25);
+      background: var(--amber-dim);
+    }
+
+    /* ═══════════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════════ */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 10px 20px;
+      border-radius: 30px;
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 200;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.ok  { border-color: rgba(76,175,125,0.4); color: var(--green); }
+    #toast.err { border-color: rgba(224,86,86,0.4);  color: var(--red); }
+
+    /* ═══════════════════════════════════════════════
+       ANIMATIONS
+    ═══════════════════════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ── HERO ──────────────────────────────────── -->
+  <header class="hero">
+    <div class="hero-badge">Live Demo · Interactive</div>
+    <h1>Shopping<br/><em>Cart</em></h1>
+    <p class="hero-sub">FastAPI · SQLite · Vanilla JS</p>
+  </header>
+
+  <!-- ── ADD ITEM CARD ──────────────────────────── -->
+  <div class="card add-card">
+    <div class="card-label">新增商品</div>
+
+    <div class="input-row">
+      <div class="input-group">
+        <label>商品名稱</label>
+        <input id="inp-name" type="text" placeholder="例：蘋果、牛奶…" autocomplete="off" />
+      </div>
+      <div class="input-group">
+        <label>單價 ($)</label>
+        <input id="inp-price" type="number" placeholder="0" min="0.01" step="0.01" />
+      </div>
+      <div class="input-group">
+        <label>數量</label>
+        <input id="inp-qty" type="number" placeholder="1" min="1" step="1" value="1" />
+      </div>
+    </div>
+
+    <button class="btn-add" id="btn-add">
+      <span>＋</span> 加入清單
+    </button>
+  </div>
+
+  <!-- ── STATS STRIP ────────────────────────────── -->
+  <div class="stats-strip">
+    <div class="stat-box">
+      <div class="stat-num" id="stat-products">0</div>
+      <div class="stat-label">件商品</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="stat-units">0</div>
+      <div class="stat-label">總數量</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="stat-total">$0</div>
+      <div class="stat-label">總金額</div>
+    </div>
+  </div>
+
+  <!-- ── CART LIST ──────────────────────────────── -->
+  <div class="card list-card">
+    <div class="list-header">
+      <span class="list-title">🛒 購物清單</span>
+      <button class="btn-clear" id="btn-clear">清空</button>
+    </div>
+    <div id="cart-list">
+      <div class="empty-state">
+        <span class="empty-icon">🛍️</span>
+        <p class="empty-text">清單是空的，快加入第一件商品吧</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CHECKOUT BUTTON ────────────────────────── -->
+  <div class="checkout-wrap">
+    <button class="btn-checkout" id="btn-checkout" disabled>
+      <span>查看完整訂單清單</span>
+      <span class="checkout-total" id="checkout-total"></span>
+    </button>
+  </div>
+
+  <!-- ── TECH BADGES ────────────────────────────── -->
+  <div class="tech-bar">
+    <span class="tech-badge highlight">Python FastAPI</span>
+    <span class="tech-badge highlight">SQLite</span>
+    <span class="tech-badge">Vanilla JS</span>
+    <span class="tech-badge">REST API</span>
+    <span class="tech-badge">CRUD</span>
+    <span class="tech-badge">Full-Stack Demo</span>
+  </div>
+
+</div><!-- /.wrap -->
+
+<!-- ── RECEIPT MODAL ──────────────────────────────── -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" id="modal">
+    <div class="modal-top">
+      <span class="receipt-icon">🧾</span>
+      <div class="receipt-title">訂單確認</div>
+      <div class="receipt-date" id="receipt-date"></div>
+    </div>
+    <div class="receipt-items" id="receipt-items"></div>
+    <div class="receipt-footer">
+      <div class="total-line">
+        <span class="total-line-label">總計</span>
+        <span class="total-line-val" id="receipt-total"></span>
+      </div>
+      <button class="btn-close-modal" id="btn-close-modal">← 返回繼續購物</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   STATE  —  runs fully in-browser, no backend needed
+   (In the real project, these calls go to FastAPI)
+══════════════════════════════════════════════════ */
+let cart = [];   // { id, name, price, quantity, subtotal }
+let nextId = 1;
+
+/* ── DOM refs ── */
+const inpName     = document.getElementById('inp-name');
+const inpPrice    = document.getElementById('inp-price');
+const inpQty      = document.getElementById('inp-qty');
+const btnAdd      = document.getElementById('btn-add');
+const btnClear    = document.getElementById('btn-clear');
+const btnCheckout = document.getElementById('btn-checkout');
+const cartList    = document.getElementById('cart-list');
+const statProducts = document.getElementById('stat-products');
+const statUnits    = document.getElementById('stat-units');
+const statTotal    = document.getElementById('stat-total');
+const checkoutTotal = document.getElementById('checkout-total');
+const toast       = document.getElementById('toast');
+const modalBackdrop = document.getElementById('modal-backdrop');
+const receiptItems  = document.getElementById('receipt-items');
+const receiptTotal  = document.getElementById('receipt-total');
+const receiptDate   = document.getElementById('receipt-date');
+const btnCloseModal = document.getElementById('btn-close-modal');
+
+/* ── Toast ── */
+let toastTimer;
+function showToast(msg, type = '') {
+  toast.textContent = msg;
+  toast.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.className = ''; }, 2600);
+}
+
+/* ── Stats ── */
+function updateStats() {
+  const products = cart.length;
+  const units    = cart.reduce((s, i) => s + i.quantity, 0);
+  const total    = cart.reduce((s, i) => s + i.subtotal, 0);
+
+  // Flash on change
+  [statProducts, statUnits, statTotal].forEach(el => {
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+  });
+
+  statProducts.textContent = products;
+  statUnits.textContent    = units;
+  statTotal.textContent    = `$${total.toFixed(0)}`;
+  checkoutTotal.textContent = total > 0 ? `· $${total.toFixed(2)}` : '';
+
+  btnCheckout.disabled = cart.length === 0;
+}
+
+/* ── Render Cart ── */
+function renderCart() {
+  if (cart.length === 0) {
+    cartList.innerHTML = `
+      <div class="empty-state">
+        <span class="empty-icon">🛍️</span>
+        <p class="empty-text">清單是空的，快加入第一件商品吧</p>
+      </div>`;
+    updateStats();
+    return;
+  }
+
+  cartList.innerHTML = '';
+  cart.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'cart-item';
+    div.dataset.id = item.id;
+    div.innerHTML = `
+      <div>
+        <div class="item-name">${esc(item.name)}</div>
+        <div class="item-price-hint">單價 $${item.price.toFixed(2)}</div>
+      </div>
+      <div class="qty-control">
+        <button class="qty-btn" data-action="dec" data-id="${item.id}">−</button>
+        <span class="qty-val">${item.quantity}</span>
+        <button class="qty-btn" data-action="inc" data-id="${item.id}">+</button>
+      </div>
+      <div class="item-right">
+        <span class="item-subtotal">$${item.subtotal.toFixed(2)}</span>
+        <button class="btn-delete" data-action="del" data-id="${item.id}" title="移除">✕</button>
+      </div>
+    `;
+    cartList.appendChild(div);
+  });
+
+  updateStats();
+}
+
+/* ── Add Item ── */
+btnAdd.addEventListener('click', () => {
+  const name  = inpName.value.trim();
+  const price = parseFloat(inpPrice.value);
+  const qty   = parseInt(inpQty.value, 10);
+
+  if (!name)              { showToast('請輸入商品名稱', 'err'); inpName.focus();  return; }
+  if (!price || price<=0) { showToast('請輸入有效單價', 'err'); inpPrice.focus(); return; }
+  if (!qty   || qty<=0)   { showToast('數量至少為 1',   'err'); inpQty.focus();   return; }
+
+  cart.push({ id: nextId++, name, price, quantity: qty, subtotal: parseFloat((price*qty).toFixed(2)) });
+  renderCart();
+  showToast(`「${name}」已加入清單 ✓`, 'ok');
+
+  inpName.value  = '';
+  inpPrice.value = '';
+  inpQty.value   = '1';
+  inpName.focus();
+});
+
+/* Enter key on inputs */
+[inpName, inpPrice, inpQty].forEach(el => {
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') btnAdd.click(); });
+});
+
+/* ── Cart Actions (event delegation) ── */
+cartList.addEventListener('click', e => {
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+
+  const id     = parseInt(btn.dataset.id, 10);
+  const action = btn.dataset.action;
+  const idx    = cart.findIndex(i => i.id === id);
+  if (idx === -1) return;
+
+  if (action === 'del') {
+    // Animate out
+    const row = cartList.querySelector(`[data-id="${id}"]`);
+    if (row) {
+      row.classList.add('item-removing');
+      setTimeout(() => {
+        cart.splice(idx, 1);
+        renderCart();
+      }, 280);
+    }
+    showToast(`「${cart[idx].name}」已移除`);
+    return;
+  }
+
+  if (action === 'inc') {
+    cart[idx].quantity++;
+  } else if (action === 'dec') {
+    if (cart[idx].quantity <= 1) return;
+    cart[idx].quantity--;
+  }
+
+  cart[idx].subtotal = parseFloat((cart[idx].price * cart[idx].quantity).toFixed(2));
+  renderCart();
+});
+
+/* ── Clear Cart ── */
+btnClear.addEventListener('click', () => {
+  if (cart.length === 0) return;
+  if (!confirm('確定要清空購物車嗎？')) return;
+  cart = [];
+  renderCart();
+  showToast('購物車已清空');
+});
+
+/* ── Checkout: show receipt modal ── */
+btnCheckout.addEventListener('click', () => {
+  if (cart.length === 0) return;
+
+  const now = new Date();
+  receiptDate.textContent = now.toLocaleString('zh-TW', {
+    year:'numeric', month:'2-digit', day:'2-digit',
+    hour:'2-digit', minute:'2-digit'
+  });
+
+  receiptItems.innerHTML = cart.map(item => `
+    <div class="receipt-row">
+      <span class="r-name">${esc(item.name)}</span>
+      <span class="r-qty">× ${item.quantity}</span>
+      <span class="r-sub">$${item.subtotal.toFixed(2)}</span>
+    </div>
+  `).join('');
+
+  const total = cart.reduce((s, i) => s + i.subtotal, 0);
+  receiptTotal.textContent = `$${total.toFixed(2)}`;
+
+  modalBackdrop.classList.add('open');
+  document.body.style.overflow = 'hidden';
+});
+
+btnCloseModal.addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', e => {
+  if (e.target === modalBackdrop) closeModal();
+});
+
+function closeModal() {
+  modalBackdrop.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ── ESC to close ── */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+/* ── Utility ── */
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ── Init ── */
+updateStats();
+</script>
+</body>
+</html>
