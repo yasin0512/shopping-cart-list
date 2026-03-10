@@ -1,121 +1,98 @@
 # 🛒 Shopping Cart — Full-Stack Demo
 
-A complete shopping cart web application built to demonstrate full-stack development skills.  
-**Backend:** Python · FastAPI · SQLite  
-**Frontend:** HTML · CSS · Vanilla JavaScript
+A complete shopping cart web application built to demonstrate full-stack development skills.
 
----
-
-## Features
-
-- Add items to cart (name, price, quantity)
-- View all cart items in a live-updating table
-- Edit item quantity with `+` / `−` buttons or direct input
-- Remove individual items
-- Clear the entire cart
-- Automatic subtotal calculation per item (`price × quantity`)
-- Automatic total price calculation across all items
-
----
-
-## Tech Stack
-
-| Layer    | Technology       |
-|----------|-----------------|
-| Backend  | Python 3.11, FastAPI, Uvicorn |
-| Database | SQLite (via SQLAlchemy ORM) |
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
-| Docs     | Markdown |
+**Live Demo →** `https://YOUR_USERNAME.github.io/shopping-cart-list/`
 
 ---
 
 ## Project Structure
 
 ```
-shopping-cart-simple/
+shopping-cart-list/
 │
-├── backend/
-│   ├── main.py          # FastAPI app & all API endpoints
-│   ├── database.py      # SQLite connection & session setup
-│   ├── models.py        # SQLAlchemy ORM model (items table)
-│   ├── schemas.py       # Pydantic request/response schemas
-│   └── requirements.txt
+├── index.html              ← GitHub Pages entry point (Demo page)
 │
 ├── frontend/
-│   ├── index.html       # Main page structure
-│   ├── style.css        # All styling
-│   └── app.js           # API calls & dynamic rendering
+│   └── index.html          ← Frontend demo (same as root)
+│
+├── backend/
+│   ├── main.py             ← FastAPI app & all API endpoints
+│   ├── database.py         ← SQLite connection setup
+│   ├── models.py           ← SQLAlchemy ORM model
+│   ├── schemas.py          ← Pydantic validation schemas
+│   └── requirements.txt    ← Python dependencies
 │
 └── docs/
-    ├── README.md        # This file
-    ├── API_DOC.md       # API endpoint documentation
-    ├── USER_GUIDE.md    # How to use the app
-    └── DEPLOYMENT.md    # Free hosting instructions
+    ├── API_DOC.md          ← API endpoint documentation
+    ├── DEPLOYMENT.md       ← Deployment instructions
+    ├── USER_GUIDE.md       ← User operation guide
+    └── README.md           ← Docs index
 ```
 
 ---
 
-## How to Run Locally
+## Tech Stack
 
-### Prerequisites
-- Python 3.9 or higher
-- A modern web browser
+| Layer    | Technology |
+|----------|------------|
+| Backend  | Python · FastAPI · Uvicorn |
+| Database | SQLite (via SQLAlchemy ORM) |
+| Frontend | HTML5 · CSS3 · Vanilla JavaScript |
 
-### 1. Clone the repository
+---
+
+## Features
+
+- Add items to cart with name, unit price, and quantity
+- Live stats: item count, total units, and total price update instantly
+- Increase or decrease quantity per item, or remove it entirely
+- Clear the entire cart with one click
+- Click "View Full Order" to open a receipt modal with a complete order summary
+
+---
+
+## Running the Backend Locally
+
 ```bash
-git clone https://github.com/YOUR_USERNAME/shopping-cart-simple.git
-cd shopping-cart-simple
-```
-
-### 2. Set up the backend
-```bash
+# 1. Navigate to the backend folder
 cd backend
+
+# 2. Install dependencies (Python 3.9+)
 pip install -r requirements.txt
+
+# 3. Start the API server
 uvicorn main:app --reload
 ```
 
-The backend will start at `http://127.0.0.1:8000`  
-Interactive API docs are available at `http://127.0.0.1:8000/docs`
+Once running:
+- API base URL: `http://127.0.0.1:8000`
+- Interactive Swagger UI: `http://127.0.0.1:8000/docs`
 
-### 3. Open the frontend
-Open `frontend/index.html` in your browser directly, or use a simple HTTP server:
-
-```bash
-cd ../frontend
-python -m http.server 5500
-```
-
-Then visit `http://localhost:5500`
-
-> **Note:** The frontend is pre-configured to call `http://127.0.0.1:8000`.  
-> Change the `API_BASE` variable in `app.js` for deployment.
+> The frontend demo works **without the backend**. All data is stored in browser memory.  
+> To connect the frontend to the backend, change `API_BASE` in `frontend/index.html` to `http://127.0.0.1:8000`.
 
 ---
 
-## How to Deploy
+## API Endpoints
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for step-by-step free hosting instructions using:
-- **Backend:** Render (free tier)
-- **Frontend:** GitHub Pages
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/items` | Get all cart items |
+| `POST` | `/items` | Add a new item |
+| `PUT` | `/items/{id}` | Update item quantity |
+| `DELETE` | `/items/{id}` | Remove a single item |
+| `DELETE` | `/items` | Clear the entire cart |
+| `GET` | `/total` | Get total price |
 
----
-
-## Screenshots
-
-> Add screenshots here after running the project.
-
-| Add Item Form | Cart with Items |
-|:---:|:---:|
-| *(screenshot)* | *(screenshot)* |
+For full documentation see [docs/API_DOC.md](docs/API_DOC.md)
 
 ---
 
-## API Documentation
+## Deployment
 
-See [API_DOC.md](API_DOC.md) for all endpoints, request/response examples.
+1. Push the repo to GitHub (set to **Public**)
+2. Go to **Settings → Pages → Branch:** `main` → **Folder:** `/ (root)` → **Save**
+3. Live in ~30 seconds at `https://YOUR_USERNAME.github.io/shopping-cart-list/`
 
----
-
-## License
-
-MIT — free to use and modify for learning purposes.
+For backend deployment on Render (free tier), see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
