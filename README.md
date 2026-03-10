@@ -1,95 +1,98 @@
 # 🛒 Shopping Cart — Full-Stack Demo
 
-一個完整的購物車 Web 應用，用於展示全端開發技能。
+A complete shopping cart web application built to demonstrate full-stack development skills.
 
 **Live Demo →** `https://YOUR_USERNAME.github.io/shopping-cart-list/`
 
 ---
 
-## 專案結構
+## Project Structure
 
 ```
 shopping-cart-list/
 │
-├── index.html              ← GitHub Pages 入口（Demo 頁）
+├── index.html              ← GitHub Pages entry point (Demo page)
 │
 ├── frontend/
-│   └── index.html          ← 前端 Demo（同上）
+│   └── index.html          ← Frontend demo (same as root)
 │
 ├── backend/
-│   ├── main.py             ← FastAPI 應用 + 全部 API 端點
-│   ├── database.py         ← SQLite 連線設定
-│   ├── models.py           ← SQLAlchemy ORM 資料模型
-│   ├── schemas.py          ← Pydantic 驗證 Schema
-│   └── requirements.txt    ← Python 套件清單
+│   ├── main.py             ← FastAPI app & all API endpoints
+│   ├── database.py         ← SQLite connection setup
+│   ├── models.py           ← SQLAlchemy ORM model
+│   ├── schemas.py          ← Pydantic validation schemas
+│   └── requirements.txt    ← Python dependencies
 │
 └── docs/
-    ├── API_DOC.md          ← API 端點文件
-    ├── DEPLOYMENT.md       ← 部署說明
-    ├── USER_GUIDE.md       ← 使用者操作說明
-    └── README.md           ← 文件索引
+    ├── API_DOC.md          ← API endpoint documentation
+    ├── DEPLOYMENT.md       ← Deployment instructions
+    ├── USER_GUIDE.md       ← User operation guide
+    └── README.md           ← Docs index
 ```
 
 ---
 
 ## Tech Stack
 
-| 層次 | 技術 |
-|------|------|
+| Layer    | Technology |
+|----------|------------|
 | Backend  | Python · FastAPI · Uvicorn |
-| Database | SQLite（via SQLAlchemy ORM）|
+| Database | SQLite (via SQLAlchemy ORM) |
 | Frontend | HTML5 · CSS3 · Vanilla JavaScript |
 
 ---
 
-## 功能
+## Features
 
-- 輸入商品名稱、單價、數量加入購物車
-- 即時顯示件數、總數量、總金額
-- 每項商品可增減數量或移除
-- 一鍵清空購物車
-- 點擊「查看完整訂單清單」跳出收據 Modal
+- Add items to cart with name, unit price, and quantity
+- Live stats: item count, total units, and total price update instantly
+- Increase or decrease quantity per item, or remove it entirely
+- Clear the entire cart with one click
+- Click "View Full Order" to open a receipt modal with a complete order summary
 
 ---
 
-## 本地執行後端
+## Running the Backend Locally
 
 ```bash
-# 1. 進入後端資料夾
+# 1. Navigate to the backend folder
 cd backend
 
-# 2. 安裝相依套件（Python 3.9+）
+# 2. Install dependencies (Python 3.9+)
 pip install -r requirements.txt
 
-# 3. 啟動 API Server
+# 3. Start the API server
 uvicorn main:app --reload
 ```
 
-啟動後：
-- API 根目錄：`http://127.0.0.1:8000`
-- Swagger UI（互動文件）：`http://127.0.0.1:8000/docs`
+Once running:
+- API base URL: `http://127.0.0.1:8000`
+- Interactive Swagger UI: `http://127.0.0.1:8000/docs`
 
-> 前端 Demo 頁面**不需要後端**即可運作，資料存在瀏覽器記憶體中。
-
----
-
-## API 端點總覽
-
-| Method | Path | 說明 |
-|--------|------|------|
-| `GET` | `/items` | 取得所有購物車商品 |
-| `POST` | `/items` | 新增商品 |
-| `PUT` | `/items/{id}` | 更新商品數量 |
-| `DELETE` | `/items/{id}` | 刪除單項商品 |
-| `DELETE` | `/items` | 清空購物車 |
-| `GET` | `/total` | 取得總金額 |
-
-完整 API 說明請見 [docs/API_DOC.md](docs/API_DOC.md)
+> The frontend demo works **without the backend**. All data is stored in browser memory.  
+> To connect the frontend to the backend, change `API_BASE` in `frontend/index.html` to `http://127.0.0.1:8000`.
 
 ---
 
-## GitHub Pages 部署
+## API Endpoints
 
-1. Push 整個 repo 到 GitHub（Public）
-2. Settings → Pages → Branch: `main` → Folder: `/ (root)` → Save
-3. 約 30 秒後 demo 網址上線：`https://YOUR_USERNAME.github.io/shopping-cart-list/`
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/items` | Get all cart items |
+| `POST` | `/items` | Add a new item |
+| `PUT` | `/items/{id}` | Update item quantity |
+| `DELETE` | `/items/{id}` | Remove a single item |
+| `DELETE` | `/items` | Clear the entire cart |
+| `GET` | `/total` | Get total price |
+
+For full documentation see [docs/API_DOC.md](docs/API_DOC.md)
+
+---
+
+## Deployment
+
+1. Push the repo to GitHub (set to **Public**)
+2. Go to **Settings → Pages → Branch:** `main` → **Folder:** `/ (root)` → **Save**
+3. Live in ~30 seconds at `https://YOUR_USERNAME.github.io/shopping-cart-list/`
+
+For backend deployment on Render (free tier), see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
